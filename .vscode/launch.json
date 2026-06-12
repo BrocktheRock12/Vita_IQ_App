@@ -1,0 +1,28 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Vita_IQ_App",
+            "cwd": "Vita_IQ_App",
+            "request": "launch",
+            "type": "dart"
+        },
+        {
+            "name": "Vita_IQ_App (profile mode)",
+            "cwd": "Vita_IQ_App",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "profile"
+        },
+        {
+            "name": "Vita_IQ_App (release mode)",
+            "cwd": "Vita_IQ_App",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "release"
+        }
+    ]
+}

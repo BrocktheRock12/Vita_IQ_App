@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vitamin Tracker</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: #f5f5f5;
+}
+
+.screen {
+    display: none;
+    padding: 20px;
+}
+
+.active {
+    display: block;
+}
+
+h1 {
+    text-align: center;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #1976d2;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1565c0;
+}
+
+.search-box {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 15px;
+    font-size: 16px;
+}
+
+.option {
+    padding: 8px;
+}
+
+#continueBtn {
+    display: none;
+}
+</style>
+</head>
+<body>
+
+<!-- Screen 1 -->
+<div id="screen1" class="screen active">
+    <h1>Current Vitamin Intake</h1>
+
+    <button onclick="showScreen('screen2')">
+        Manual Input
+    </button>
+
+    <button onclick="showScreen('screen4')">
+        Camera Input
+    </button>
+</div>
+
+<!-- Screen 2 -->
+<div id="screen2" class="screen">
+    <h1>Current Vitamin Intake</h1>
+
+    <input
+        type="text"
+        id="searchBar"
+        class="search-box"
+        placeholder="Search vitamins..."
+        onkeyup="filterOptions()"
+    >
+
+    <div id="vitaminList"></div>
+
+    <button id="continueBtn" onclick="saveAndContinue()">
+        Continue
+    </button>
+</div>
+
+<!-- Screen 3 -->
+<div id="screen3" class="screen">
+    <h1>Dashboard</h1>
+
+    <h3>Selected Supplements</h3>
+
+    <ul id="selectedList"></ul>
+
+    <button onclick="returnToHome()">
+        Return to Home
+    </button>
+</div>
+
+<!-- Screen 4 -->
+<div id="screen4" class="screen">
+    <h1>Camera Input</h1>
+
+    <p>Camera functionality will be added here.</p>
+</div>
+
+<script>
+const vitamins = [
+    "Vitamin D",
+    "Vitamin B12",
+    "Vitamin C",
+    "Magnesium",
+    "Zinc",
+    "Fish Oil",
+    "Creatine",
+    "Protein Powder",
+    "Ashwagandha",
+    "Multivitamin"
+];
+
+const selected = [];
+
+function showScreen(id) {
+    document.querySelectorAll('.screen')
+        .forEach(screen => screen.classList.remove('active'));
+
+    document.getElementById(id)
+        .classList.add('active');
+}
+
+function renderList(items) {
+    const list = document.getElementById("vitaminList");
+
+    list.innerHTML = "";
+
+    items.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "option";
+
+        div.innerHTML = `
+            <label>
+                <input
+                    type="checkbox"
+                    value="${item}"
+                    onchange="toggleSelection(this)"
+                >
+                ${item}
+            </label>
+        `;
+
+        list.appendChild(div);
+    });
+}
+
+function filterOptions() {
+    const search =
+        document.getElementById("searchBar")
+        .value
+        .toLowerCase();
+
+    const filtered = vitamins.filter(v =>
+        v.toLowerCase().includes(search)
+    );
+
+    renderList(filtered);
+}
+
+function toggleSelection(box) {
+    const value = box.value;
+
+    if (box.checked) {
+        if (!selected.includes(value)) {
+            selected.push(value);
+        }
+    } else {
+        const index = selected.indexOf(value);
+
+        if (index > -1) {
+            selected.splice(index, 1);
+        }
+    }
+
+    document.getElementById("continueBtn").style.display =
+        selected.length > 0 ? "block" : "none";
+}
+
+function saveAndContinue() {
+
+    const content = selected.join("\n");
+
+    const blob = new Blob(
+        [content],
+        { type: "text/plain" }
+    );
+
+    const link = document.createElement("a");
+
+    link.href = URL.createObjectURL(blob);
+    link.download = "vitamin_intake.txt";
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    const selectedList =
+        document.getElementById("selectedList");
+
+    selectedList.innerHTML = "";
+
+    selected.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        selectedList.appendChild(li);
+    });
+
+    showScreen("screen3");
+}
+
+renderList(vitamins);
+
+function returnToHome() {
+
+    // Clear previous selections
+    selected.length = 0;
+
+    // Reset search bar
+    document.getElementById("searchBar").value = "";
+
+    // Hide Continue button
+    document.getElementById("continueBtn").style.display = "none";
+
+    // Re-render full vitamin list
+    renderList(vitamins);
+
+    // Return to Screen 1
+    showScreen("screen1");
+}
+</script>
+
+</body>
+</html>
